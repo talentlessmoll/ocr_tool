@@ -15,6 +15,33 @@ let fileResults = [];
 
 uploadArea.addEventListener('click', () => fileInput.click());
 
+// Drag and drop support
+uploadArea.addEventListener('dragover', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  uploadArea.style.borderColor = '#000';
+  uploadArea.style.background = '#f5f5f5';
+});
+
+uploadArea.addEventListener('dragleave', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  uploadArea.style.borderColor = '';
+  uploadArea.style.background = '';
+});
+
+uploadArea.addEventListener('drop', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  uploadArea.style.borderColor = '';
+  uploadArea.style.background = '';
+  
+  const files = Array.from(e.dataTransfer.files);
+  if (files.length === 0) return;
+  
+  processFiles(files);
+});
+
 fileInput.addEventListener('change', async (e) => {
   const files = Array.from(e.target.files);
   if (files.length === 0) return;

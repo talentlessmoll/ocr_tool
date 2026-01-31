@@ -8,12 +8,20 @@
 </head>
 <body>
   <div class="container">
+    <div class="info-header">
+      <p class="info-text">Made by <strong>osayuki</strong> · Converts PDFs and images to text using OCR · Supports scanned documents · Batch processing available</p>
+    </div>
     <div id="upload-area" class="upload-area">
-      <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
-      </svg>
-      <p>Tap to upload files (PDF or images)</p>
-      <input type="file" id="file-input" accept=".pdf,image/*" multiple hidden>
+      <div class="upload-content">
+        <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-1" />
+          <polyline points="9 15 12 12 15 15" />
+          <line x1="12" y1="12" x2="12" y2="21" />
+        </svg>
+        <p class="upload-title">Upload Documents</p>
+        <p class="upload-subtitle">PDF or images (JPG, PNG, etc.)</p>
+      </div>
+      <input type="file" id="file-input" accept=".pdf,.png,.jpg,.jpeg,.gif,.bmp,.webp,.tiff" multiple hidden>
     </div>
 
     <div id="processing" class="processing hidden">
@@ -23,7 +31,13 @@
 
     <div id="result-area" class="result-area hidden">
       <div id="results-container"></div>
-      <button id="new-btn" class="btn secondary">Process New Files</button>
+      <button id="new-btn" class="btn-new">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="1 4 1 10 7 10" />
+          <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+        </svg>
+        Process More Files
+      </button>
     </div>
   </div>
   <script type="module" src="app.js"></script>
