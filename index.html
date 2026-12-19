@@ -1,45 +1,167 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>OCR Tool</title>
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body>
-  <div class="container">
-    <div class="info-header">
-      <p class="info-text">Made by <strong>osayuki</strong> · Converts PDFs and images to text using OCR · Supports scanned documents · Batch processing available</p>
-    </div>
-    <div id="upload-area" class="upload-area">
-      <div class="upload-content">
-        <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-1" />
-          <polyline points="9 15 12 12 15 15" />
-          <line x1="12" y1="12" x2="12" y2="21" />
-        </svg>
-        <p class="upload-title">Upload Documents</p>
-        <p class="upload-subtitle">PDF or images (JPG, PNG, etc.)</p>
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HEXARO OCR — Client-Side PDF &amp; Image Text Extractor</title>
+    <meta
+      name="description"
+      content="Convert PDFs, scanned documents, screenshots, and photos into editable text 100% locally in your browser. Zero uploads, batch processing, and export."
+    />
+    <meta name="theme-color" content="#f7f7f4" id="themeMeta" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("hexaro_ocr_theme");
+          var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          document.documentElement.setAttribute("data-theme", saved || (dark ? "dark" : "light"));
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to OCR workspace</a>
+
+    <header class="topbar">
+      <div class="wrap topbar-in">
+        <a class="brand" href="/">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>HEXARO <span class="brand-sub mono">/ OCR</span></span>
+        </a>
+
+        <div class="top-acts">
+          <a class="top-link mono" href="https://hexaro.name.ng" target="_blank" rel="noopener noreferrer">hexaro.name.ng &nearr;</a>
+          <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle color theme" title="Toggle theme">
+            <span class="ico-dark" aria-hidden="true">&#9790;</span>
+            <span class="ico-light" aria-hidden="true">&#9728;</span>
+          </button>
+        </div>
       </div>
-      <input type="file" id="file-input" accept=".pdf,.png,.jpg,.jpeg,.gif,.bmp,.webp,.tiff" multiple hidden>
-    </div>
+    </header>
 
-    <div id="processing" class="processing hidden">
-      <div class="spinner"></div>
-      <p id="status">Processing...</p>
-    </div>
+    <main id="main" class="wrap main">
+      <section class="intro">
+        <p class="badge-row mono">
+          <span class="pill pill-live">100% client-side</span>
+          <span class="pill">Zero uploads</span>
+          <span class="pill">Batch &amp; PDF</span>
+        </p>
+        <h1>Extract text from PDFs &amp; images <em>instantly</em>.</h1>
+        <p class="lead">
+          Digital PDF text extracts in milliseconds; scanned pages, photos, and pasted screenshots run local Tesseract OCR directly in your browser.
+        </p>
+      </section>
 
-    <div id="result-area" class="result-area hidden">
-      <div id="results-container"></div>
-      <button id="new-btn" class="btn-new">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <polyline points="1 4 1 10 7 10" />
-          <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
-        </svg>
-        Process More Files
-      </button>
-    </div>
-  </div>
-  <script type="module" src="app.js"></script>
-</body>
+      <!-- Options Bar -->
+      <section class="options-bar" aria-label="OCR settings">
+        <div class="opt-group">
+          <label class="opt-label mono" for="langSelect">Language</label>
+          <select id="langSelect" class="opt-select">
+            <option value="eng">English (eng)</option>
+            <option value="fra">French (fra)</option>
+            <option value="spa">Spanish (spa)</option>
+            <option value="deu">German (deu)</option>
+            <option value="por">Portuguese (por)</option>
+            <option value="ara">Arabic (ara)</option>
+          </select>
+        </div>
+
+        <label class="toggle-chip" for="enhanceToggle">
+          <input id="enhanceToggle" type="checkbox" checked />
+          <span>Enhance scan (contrast + grayscale)</span>
+        </label>
+
+        <label class="toggle-chip" for="forceOcrToggle">
+          <input id="forceOcrToggle" type="checkbox" />
+          <span>Force OCR on PDFs</span>
+        </label>
+
+        <label class="toggle-chip" for="scaleSelect">
+          <span class="opt-label mono">PDF Scale</span>
+          <select id="scaleSelect" class="opt-select opt-select-sm">
+            <option value="1.5">1.5x (Fast)</option>
+            <option value="2" selected>2x (Sharp)</option>
+            <option value="2.5">2.5x (Max)</option>
+          </select>
+        </label>
+      </section>
+
+      <!-- Dropzone -->
+      <section
+        id="dropzone"
+        class="dropzone"
+        role="region"
+        aria-label="Upload files for OCR"
+      >
+        <input
+          id="fileInput"
+          type="file"
+          accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.bmp,.tif,.tiff,application/pdf,image/*"
+          multiple
+          hidden
+        />
+        <div class="dz-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <path d="M12 18v-6"></path>
+            <path d="m9 15 3-3 3 3"></path>
+          </svg>
+        </div>
+        <h2>Drop PDFs or images anywhere</h2>
+        <p class="dz-sub">Supports PDF, PNG, JPG, WebP, GIF, BMP &amp; TIFF &mdash; or press <kbd class="mono">Ctrl+V</kbd> to paste a screenshot.</p>
+        <div class="dz-actions">
+          <button id="browseBtn" class="btn btn-primary" type="button">Choose files</button>
+          <button id="pasteBtn" class="btn btn-secondary" type="button">Paste image</button>
+        </div>
+      </section>
+
+      <!-- Progress Panel -->
+      <section id="progressPanel" class="progress-card" hidden aria-live="polite">
+        <div class="prog-top">
+          <div>
+            <p id="progTitle" class="prog-title">Preparing...</p>
+            <p id="progSub" class="prog-sub mono">Initializing local engine</p>
+          </div>
+          <button id="cancelBtn" class="btn btn-secondary btn-sm" type="button">Cancel</button>
+        </div>
+        <div class="prog-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progBarWrap">
+          <div id="progBar" class="prog-fill"></div>
+        </div>
+      </section>
+
+      <!-- Batch Toolbar -->
+      <section id="batchBar" class="batch-bar" hidden aria-label="Batch actions">
+        <div class="batch-summary mono" id="batchSummary"></div>
+        <div class="batch-acts">
+          <button id="addMoreBtn" class="btn btn-secondary btn-sm" type="button">+ Add more</button>
+          <button id="copyAllBtn" class="btn btn-secondary btn-sm" type="button">Copy all</button>
+          <button id="downloadAllBtn" class="btn btn-primary btn-sm" type="button">Download all .txt</button>
+          <button id="clearAllBtn" class="btn btn-ghost btn-sm" type="button">Clear</button>
+        </div>
+      </section>
+
+      <!-- Results -->
+      <section id="resultsList" class="results-list" aria-label="Extracted text results"></section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap footer-in mono">
+        <span>Built by Osayuki &middot; Runs locally via PDF.js &amp; Tesseract.js</span>
+        <span>No files ever leave your device</span>
+      </div>
+    </footer>
+
+    <div id="toast" class="toast mono" role="status" aria-live="polite"></div>
+
+    <script data-cfasync="false" type="module" src="/app.js"></script>
+  </body>
 </html>
